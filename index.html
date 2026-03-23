@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2020 U.S. Election — What Would It Take?</title>
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js" charset="utf-8"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0D1117;--bg-card:#161B22;--bg-card2:#1C2128;
+  --border:#30363D;--text:#E6EDF3;--muted:#8B949E;
+  --biden:#2563EB;--trump:#DC2626;--amber:#F59E0B;--green:#22C55E;
+  --font:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);
+  font-size:15px;line-height:1.6;display:flex;min-height:100vh}
+
+/* ── Sidebar ── */
+#sidebar{width:230px;min-width:230px;background:var(--bg-card);
+  border-right:1px solid var(--border);height:100vh;position:sticky;
+  top:0;overflow-y:auto;padding:24px 0;flex-shrink:0;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.sb-title{font-size:11px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted);padding:0 20px 14px}
+.nav-link{display:block;padding:7px 20px;color:var(--muted);
+  text-decoration:none;font-size:13px;
+  border-left:2px solid transparent;transition:all .15s}
+.nav-link:hover{color:var(--text);background:rgba(255,255,255,.04);
+  border-left-color:var(--amber)}
+.nav-link.active{color:var(--amber);border-left-color:var(--amber);
+  background:rgba(245,158,11,.06);font-weight:500}
+
+/* ── Main ── */
+#main{flex:1;overflow-y:auto;height:100vh}
+
+/* ── Hero ── */
+.hero{background:linear-gradient(135deg,#0D1117 0%,#161B22 60%,#0D1117 100%);
+  border-bottom:1px solid var(--border);padding:60px 48px 44px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 700px 400px at 80% 40%,rgba(37,99,235,.05) 0%,transparent 70%),
+             radial-gradient(ellipse 500px 300px at 15% 80%,rgba(220,38,38,.04) 0%,transparent 70%);
+  pointer-events:none}
+.hero-eyebrow{font-size:12px;font-weight:600;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--amber);margin-bottom:14px}
+.hero h1{font-size:42px;font-weight:700;letter-spacing:-.5px;
+  line-height:1.15;margin-bottom:16px}
+.hero h1 span.blue{color:var(--biden)}
+.hero h1 span.red{color:var(--trump)}
+.hero-sub{font-size:15px;color:var(--muted);max-width:760px;margin-bottom:36px;line-height:1.75}
+.hero-sub strong{color:var(--text)}
+
+/* ── Hero stat cards ── */
+.hero-stats{display:flex;gap:16px;flex-wrap:wrap}
+.hstat{background:var(--bg-card2);border:1px solid var(--border);
+  border-radius:10px;padding:20px 24px;flex:1;min-width:190px}
+.hstat-num{font-size:32px;font-weight:700;letter-spacing:-1px;margin-bottom:4px}
+.hstat-label{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* ── Key Findings ── */
+.kf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:28px 0 0}
+.kf-card{background:var(--bg-card2);border:1px solid var(--border);border-radius:10px;padding:18px 20px}
+.kf-num{font-size:26px;font-weight:700;letter-spacing:-0.5px;margin-bottom:6px}
+.kf-label{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* ── Content ── */
+.content{padding:0 48px 80px;max-width:1340px}
+.rpt-section{padding:52px 0 0}
+.sec-hdr{display:flex;align-items:flex-start;gap:14px;margin-bottom:8px;
+  justify-content:space-between;flex-wrap:wrap}
+.chapter-label{font-size:11px;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--amber);margin-bottom:4px}
+.sec-title{font-size:24px;font-weight:700;letter-spacing:-.3px}
+.src-badge{font-size:11px;font-weight:500;color:var(--muted);
+  background:var(--bg-card2);border:1px solid var(--border);
+  border-radius:20px;padding:3px 10px;white-space:nowrap;margin-top:6px}
+.sec-desc{color:var(--muted);font-size:14px;max-width:820px;margin-bottom:20px;line-height:1.75}
+.chart-card{background:var(--bg-card);border:1px solid var(--border);
+  border-radius:12px;padding:8px;overflow:hidden}
+.divider{height:1px;background:var(--border);margin-top:52px}
+
+/* ── Chapter headers ── */
+.chapter-section{padding:52px 0 0}
+.chapter-hero{background:var(--bg-card2);border:1px solid var(--border);
+  border-left:4px solid var(--amber);border-radius:0 10px 10px 0;
+  padding:20px 28px;margin-bottom:0}
+.chapter-hero h2{font-size:20px;font-weight:700;margin-bottom:6px}
+.chapter-hero p{color:var(--muted);font-size:13px;max-width:720px}
+
+/* ── Quote / callout ── */
+.callout{background:rgba(245,158,11,.06);border-left:3px solid var(--amber);
+  padding:16px 20px;border-radius:0 8px 8px 0;margin:20px 0;
+  font-size:15px;font-style:italic;color:var(--text)}
+.callout cite{display:block;margin-top:8px;font-size:12px;color:var(--muted);font-style:normal}
+
+/* ── Table ── */
+.table-responsive{background:var(--bg-card);border:1px solid var(--border);
+  border-radius:12px;overflow-x:auto}
+.summary-table{width:100%;border-collapse:collapse;font-size:13px}
+.summary-table th{background:var(--bg-card2);color:var(--muted);
+  font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  padding:12px 16px;text-align:left;border-bottom:1px solid var(--border)}
+.summary-table td{padding:11px 16px;border-bottom:1px solid rgba(48,54,61,.4);
+  font-variant-numeric:tabular-nums}
+.summary-table tr:hover td{background:rgba(255,255,255,.02)}
+.summary-table td:first-child{font-weight:500;color:var(--text)}
+
+/* ── Methodology box ── */
+.meth-box{background:var(--bg-card);border:1px solid var(--border);
+  border-radius:12px;padding:32px}
+.meth-box h3{font-size:15px;font-weight:600;margin-bottom:8px}
+.meth-box p,.meth-box li{color:var(--muted);font-size:13px;line-height:1.85}
+.meth-box ul{padding-left:20px;margin-top:6px}
+.meth-box p+h3,.meth-box ul+h3{margin-top:24px}
+
+/* ── Footer ── */
+.rpt-footer{border-top:1px solid var(--border);margin-top:64px;
+  padding:22px 48px;color:var(--muted);font-size:12px;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ── Nav toggle (mobile) ── */
+#nav-toggle{display:none;position:fixed;top:14px;left:14px;z-index:1001;
+  background:var(--bg-card);border:1px solid var(--border);border-radius:8px;
+  padding:8px 13px;color:var(--text);font-size:18px;line-height:1;
+  cursor:pointer;transition:background .15s}
+#nav-toggle:hover{background:var(--border)}
+#sidebar-overlay{display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.55);z-index:999;backdrop-filter:blur(2px)}
+#sidebar-overlay.open{display:block}
+
+@media(max-width:768px){
+  body{display:block}
+  #nav-toggle{display:block}
+  #sidebar{position:fixed;top:0;left:-250px;height:100vh;z-index:1000;
+    width:230px;transition:left .25s ease;box-shadow:none}
+  #sidebar.open{left:0;box-shadow:4px 0 24px rgba(0,0,0,.6)}
+  #main{height:auto;overflow-y:unset}
+  .hero{padding:64px 20px 32px}
+  .hero-stats,.kf-grid{flex-direction:column}
+  .content{padding:0 16px 60px}
+  .sec-title{font-size:18px}
+  .rpt-footer{padding:20px;flex-direction:column;gap:4px}
+}
+</style>
+</head>
+<body>
+<button id="nav-toggle" aria-label="Toggle navigation">&#9776;</button>
+<div id="sidebar-overlay"></div>
+
+<nav id="sidebar">
+  <div class="sb-title">Navigation</div>
+    <a href="#hero" class="nav-link">Overview</a>
+    <a href="#methodology" class="nav-link">Methodology</a>
+    <a href="#results-map" class="nav-link">Ch.1 · 2020 Results</a>
+    <a href="#margins" class="nav-link">State Margins</a>
+    <a href="#nat-vs-swing" class="nav-link">National vs Swing</a>
+    <a href="#fraud-required" class="nav-link">Ch.2 · Fraud Required</a>
+    <a href="#fraud-pct" class="nav-link">% of Total Votes</a>
+    <a href="#ev-paths" class="nav-link">Ch.3 · Electoral Paths</a>
+    <a href="#paths-table" class="nav-link">Paths Table</a>
+    <a href="#county-claims" class="nav-link">Ch.4 · County Claims</a>
+    <a href="#county-table" class="nav-link">Claims Table</a>
+    <a href="#detection" class="nav-link">Ch.5 · Detection Barriers</a>
+    <a href="#audit-wall" class="nav-link">Ch.6 · Audits & Courts</a>
+    <a href="#conclusions" class="nav-link">Ch.7 · Conclusions</a>
+</nav>
+
+<div id="main">
+
+  <!-- HERO -->
+  <section id="hero" class="hero">
+    <div class="hero-eyebrow">2020 U.S. Presidential Election &middot; Data Analysis &middot; 2026</div>
+    <h1>What Would It<br>Take to <span class="red">Steal</span><br>the <span class="blue">2020 Election</span>?</h1>
+    <p class="hero-sub">
+      A quantitative examination of the scale, logistics, and detectability of the fraud
+      that would have been required to change the 2020 presidential election outcome.
+      <strong>This analysis applies arithmetic, not politics.</strong>
+      All vote totals are from certified FEC results. All audit outcomes are from public record.
+    </p>
+    <div class="hero-stats">
+      <div class="hstat" style="border-top:3px solid var(--biden)">
+        <div class="hstat-num" style="color:var(--biden)">306–232</div>
+        <div class="hstat-label">Biden's certified Electoral College margin<br><em>Biden won 6 of the most contested swing states</em></div>
+      </div>
+      <div class="hstat" style="border-top:3px solid var(--biden)">
+        <div class="hstat-num" style="color:var(--biden)">7,059,912</div>
+        <div class="hstat-label">Biden's national popular vote margin<br><em>4.5% of all votes cast</em></div>
+      </div>
+      <div class="hstat" style="border-top:3px solid var(--amber)">
+        <div class="hstat-num" style="color:var(--amber)">38,262</div>
+        <div class="hstat-label">Minimum votes to switch (cheapest fraud path)<br><em>Georgia + Arizona + Wisconsin + Nevada</em></div>
+      </div>
+      <div class="hstat" style="border-top:3px solid var(--green)">
+        <div class="hstat-num" style="color:var(--green)">60+</div>
+        <div class="hstat-label">Court cases filed by Trump &amp; allies<br><em>All dismissed or rejected — zero fraud proven</em></div>
+      </div>
+    </div>
+
+    <div class="kf-grid">
+      <div class="kf-card" style="border-top:3px solid #DC2626">
+        <div class="kf-num" style="color:#DC2626">11,779</div>
+        <div class="kf-label">Votes separating Biden and Trump in <strong>Georgia</strong> — the closest contested state. Just 0.23% of Georgia's total vote.</div>
+      </div>
+      <div class="kf-card" style="border-top:3px solid var(--amber)">
+        <div class="kf-num" style="color:var(--amber)">5,890</div>
+        <div class="kf-label">Votes that would have to be <em>switched</em> machine-by-machine in Georgia alone — while surviving a full <strong>hand recount</strong> of all 5 million ballots.</div>
+      </div>
+      <div class="kf-card" style="border-top:3px solid var(--green)">
+        <div class="kf-num" style="color:var(--green)">All 12</div>
+        <div class="kf-label">Post-election investigations ordered by <strong>Republican</strong> officials — every single one confirmed Biden's win or found no fraud at scale.</div>
+      </div>
+      <div class="kf-card" style="border-top:3px solid #8B5CF6">
+        <div class="kf-num" style="color:#8B5CF6">4 states</div>
+        <div class="kf-label">Minimum states needed to flip the Electoral College. The cheapest path requires coordinated fraud invisible to bipartisan observers across thousands of precincts simultaneously.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="content">
+
+    <!-- METHODOLOGY -->
+    <section id="methodology" class="rpt-section" style="padding-top:40px">
+      <div class="sec-hdr">
+        <div><h2 class="sec-title">Methodology &amp; Framing</h2></div>
+      </div>
+      <div class="meth-box">
+        <h3>What this analysis does</h3>
+        <p>This report quantifies what would have been arithmetically required for the 2020 presidential
+        election to have been stolen. It does <em>not</em> claim fraud occurred — the evidence is
+        overwhelmingly that it did not. It instead asks: <strong>if the outcome were to have been fraudulently
+        altered, what would that have concretely looked like in numbers?</strong></p>
+
+        <h3>Two fraud scenarios modelled</h3>
+        <ul>
+          <li><strong>Scenario A — Vote Switching:</strong> The alleged Dominion voting machine manipulation,
+          where Biden votes are flipped to Trump. Each switched vote shifts the margin by 2 (Biden −1, Trump +1),
+          so votes needed = ⌈margin ÷ 2⌉ + 1.</li>
+          <li><strong>Scenario B — Ballot Stuffing / Suppression:</strong> Fraudulent ballots added for Trump,
+          or Biden ballots removed. Each action shifts the margin by 1, so votes needed = margin + 1.</li>
+        </ul>
+
+        <h3>Electoral College math</h3>
+        <p>Biden won with <strong>306 electoral votes</strong> to Trump's 232. To reach 270 EV,
+        Trump would have needed to flip at least 38 EV from Biden's column.
+        No single contested state provides that many EV; a minimum of 3–4 states would need
+        to be simultaneously flipped.</p>
+
+        <h3>Data sources</h3>
+        <ul>
+          <li>Vote totals: <strong>FEC certified 2020 presidential election results</strong></li>
+          <li>County data: <strong>Certified county canvasses</strong> (Georgia, Arizona, Michigan, Wisconsin, Pennsylvania, Nevada)</li>
+          <li>Audit outcomes: <strong>Official state records, court filings, CISA, DOJ press releases</strong></li>
+          <li>Infrastructure data: State election authority records (precincts, counties, poll worker estimates)</li>
+        </ul>
+      </div>
+    </section>
+    <div class="divider"></div>
+
+    <!-- CHAPTER 1 -->
+    <section id="the-result" class="chapter-section">
+      <div class="chapter-hero">
+        <h2>Chapter 1 &middot; The 2020 Result</h2>
+        <p>Biden won 306 electoral votes to Trump's 232. The six states where fraud was most
+        loudly alleged — Georgia, Arizona, Wisconsin, Pennsylvania, Michigan, and Nevada —
+        were all won by Biden, most by margins well under 1% of the total vote.</p>
+      </div>
+    </section>
+
+    
+<section id="results-map" class="rpt-section">
+  <div class="sec-hdr">
+    <div>
+      <div class="chapter-label">Chapter 1 · The 2020 Result</div>
+      <h2 class="sec-title">2020 Presidential Election — Certified Results</h2>
+    </div>
+    <span class="src-badge">Source: FEC Certified Results · All 50 States + D.C.</span>
+  </div>
+  <p class="sec-desc">Biden (blue) won 306 Electoral College votes; Trump (red) won 232. The six states marked with ★ are those where election fraud was specifically alleged. Hover over any state for vote totals and margins.</p>
+  <div class="chart-card"><div>                            <div id="35faf597-bf1b-4c13-9c3e-21f3bf17dbbc" class="plotly-graph-div" style="height:520px; width:100%;"></div>            <script type="text/javascript">                                    window.PLOTLYENV=window.PLOTLYENV || {};                                    if (document.getElementById("35faf597-bf1b-4c13-9c3e-21f3bf17dbbc")) {                    Plotly.newPlot(                        "35faf597-bf1b-4c13-9c3e-21f3bf17dbbc",                        [{"colorbar":{"bgcolor":"#1C2128","bordercolor":"#30363D","tickfont":{"color":"#8B949E"},"title":{"font":{"color":"#8B949E"},"side":"right","text":"Biden Margin (%)"}},"colorscale":[[0.0,"#9B1C1C"],[0.35,"#F87171"],[0.48,"#FCA5A5"],[0.5,"#E5E7EB"],[0.52,"#93C5FD"],[0.65,"#3B82F6"],[1.0,"#1E3A8A"]],"hoverinfo":"text","hovertext":["\u003cb\u003eAlabama\u003c\u002fb\u003e\u003cbr\u003eBiden: 849,648 (37.1%)\u003cbr\u003eTrump: 1,441,170 (62.9%)\u003cbr\u003eMargin: Trump +591,522 (25.82%)\u003cbr\u003eEV: 9","\u003cb\u003eAlaska\u003c\u002fb\u003e\u003cbr\u003eBiden: 153,778 (44.7%)\u003cbr\u003eTrump: 189,951 (55.3%)\u003cbr\u003eMargin: Trump +36,173 (10.52%)\u003cbr\u003eEV: 3","\u003cb\u003eArizona\u003c\u002fb\u003e\u003cbr\u003eBiden: 1,672,143 (50.2%)\u003cbr\u003eTrump: 1,661,686 (49.8%)\u003cbr\u003eMargin: Biden +10,457 (0.31%)\u003cbr\u003eEV: 11\u003cbr\u003e\u003cb\u003e\u26a0 FRAUD ALLEGED\u003c\u002fb\u003e","\u003cb\u003eArkansas\u003c\u002fb\u003e\u003cbr\u003eBiden: 423,932 (35.8%)\u003cbr\u003eTrump: 760,647 (64.2%)\u003cbr\u003eMargin: Trump +336,715 (28.42%)\u003cbr\u003eEV: 6","\u003cb\u003eCalifornia\u003c\u002fb\u003e\u003cbr\u003eBiden: 11,110,250 (64.9%)\u003cbr\u003eTrump: 6,005,961 (35.1%)\u003cbr\u003eMargin: Biden +5,104,289 (29.82%)\u003cbr\u003eEV: 54","\u003cb\u003eColorado\u003c\u002fb\u003e\u003cbr\u003eBiden: 1,804,352 (56.9%)\u003cbr\u003eTrump: 1,364,607 (43.1%)\u003cbr\u003eMargin: Biden +439,745 (13.88%)\u003cbr\u003eEV: 9","\u003cb\u003eConnecticut\u003c\u002fb\u003e\u003cbr\u003eBiden: 1,080,831 (60.2%)\u003cbr\u003eTrump: 714,717 (39.8%)\u003cbr\u003eMargin: Biden +366,114 (20.39%)\u003cbr\u003eEV: 7","\u003cb\u003eDelaware\u003c\u002fb\u003e\u003cbr\u003eBiden: 296,268 (59.6%)\u003cbr\u003eTrump: 200,603 (40.4%)\u003cbr\u003eMargin: Biden +95,665 (19.25%)\u003cbr\u003eEV: 3","\u003cb\u003eD.C.\u003c\u002fb\u003e\u003cbr\u003eBiden: 317,323 (94.5%)\u003cbr\u003eTrump: 18,586 (5.5%)\u003cbr\u003eMargin: Biden +298,737 (88.93%)\u003cbr\u003eEV: 3","\u003cb\u003eFlorida\u003c\u002fb\u003e\u003cbr\u003eBiden: 5,297,045 (48.3%)\u003cbr\u003eTrump: 5,668,731 (51.7%)\u003cbr\u003eMargin: Trump +371,686 (3.39%)\u003cbr\u003eEV: 29","\u003cb\u003eGeorgia\u003c\u002fb\u003e\u003cbr\u003eBiden: 2,473,633 (50.1%)\u003cbr\u003eTrump: 2,461,854 (49.9%)\u003cbr\u003eMargin: Biden +11,779 (0.24%)\u003cbr\u003eEV: 16\u003cbr\u003e\u003cb\u003e\u26a0 FRAUD ALLEGED\u003c\u002fb\u003e","\u003cb\u003eHawaii\u003c\u002fb\u003e\u003cbr\u003eBiden: 366,130 (65.0%)\u003cbr\u003eTrump: 196,864 (35.0%)\u003cbr\u003eMargin: Biden +169,266 (30.07%)\u003cbr\u003eEV: 4","\u003cb\u003eIdaho\u003c\u002fb\u003e\u003cbr\u003eBiden: 287,021 (34.1%)\u003cbr\u003eTrump: 554,119 (65.9%)\u003cbr\u003eMargin: Trump +267,098 (31.75%)\u003cbr\u003eEV: 4","\u003cb\u003eIllinois\u003c\u002fb\u003e\u003cbr\u003eBiden: 3,471,915 (58.7%)\u003cbr\u003eTrump: 2,446,891 (41.3%)\u003cbr\u003eMargin: Biden +1,025,024 (17.32%)\u003cbr\u003eEV: 20","\u003cb\u003eIndiana\u003c\u002fb\u003e\u003cbr\u003eBiden: 1,242,416 (41.8%)\u003cbr\u003eTrump: 1,729,516 (58.2%)\u003cbr\u003eMargin: Trump +487,100 (16.39%)\u003cbr\u003eEV: 11","\u003cb\u003eIowa\u003c\u002fb\u003e\u003cbr\u003eBiden: 759,061 (45.8%)\u003cbr\u003eTrump: 897,672 (54.2%)\u003cbr\u003eMargin: Trump +138,611 (8.37%)\u003cbr\u003eEV: 6","\u003cb\u003eKansas\u003c\u002fb\u003e\u003cbr\u003eBiden: 570,323 (42.5%)\u003cbr\u003eTrump: 771,406 (57.5%)\u003cbr\u003eMargin: Trump +201,083 (14.99%)\u003cbr\u003eEV: 6","\u003cb\u003eKentucky\u003c\u002fb\u003e\u003cbr\u003eBiden: 772,474 (36.8%)\u003cbr\u003eTrump: 1,326,646 (63.2%)\u003cbr\u003eMargin: Trump +554,172 (26.40%)\u003cbr\u003eEV: 8","\u003cb\u003eLouisiana\u003c\u002fb\u003e\u003cbr\u003eBiden: 856,034 (40.5%)\u003cbr\u003eTrump: 1,255,776 (59.5%)\u003cbr\u003eMargin: Trump +399,742 (18.93%)\u003cbr\u003eEV: 8","\u003cb\u003eMaine\u003c\u002fb\u003e\u003cbr\u003eBiden: 435,072 (54.7%)\u003cbr\u003eTrump: 360,737 (45.3%)\u003cbr\u003eMargin: Biden +74,335 (9.34%)\u003cbr\u003eEV: 4","\u003cb\u003eMaryland\u003c\u002fb\u003e\u003cbr\u003eBiden: 1,985,023 (67.0%)\u003cbr\u003eTrump: 976,414 (33.0%)\u003cbr\u003eMargin: Biden +1,008,609 (34.06%)\u003cbr\u003eEV: 10","\u003cb\u003eMassachusetts\u003c\u002fb\u003e\u003cbr\u003eBiden: 2,382,202 (67.1%)\u003cbr\u003eTrump: 1,167,202 (32.9%)\u003cbr\u003eMargin: Biden +1,215,000 (34.23%)\u003cbr\u003eEV: 11","\u003cb\u003eMichigan\u003c\u002fb\u003e\u003cbr\u003eBiden: 2,804,040 (51.4%)\u003cbr\u003eTrump: 2,649,852 (48.6%)\u003cbr\u003eMargin: Biden +154,188 (2.83%)\u003cbr\u003eEV: 16\u003cbr\u003e\u003cb\u003e\u26a0 FRAUD ALLEGED\u003c\u002fb\u003e","\u003cb\u003eMinnesota\u003c\u002fb\u003e\u003cbr\u003eBiden: 1,717,077 (53.6%)\u003cbr\u003eTrump: 1,484,065 (46.4%)\u003cbr\u003eMargin: Biden +233,012 (7.28%)\u003cbr\u003eEV: 10","\u003cb\u003eMississippi\u003c\u002fb\u003e\u003cbr\u003eBiden: 539,398 (41.6%)\u003cbr\u003eTrump: 756,764 (58.4%)\u003cbr\u003eMargin: Trump +217,366 (16.77%)\u003cbr\u003eEV: 6","\u003cb\u003eMissouri\u003c\u002fb\u003e\u003cbr\u003eBiden: 1,253,014 (42.2%)\u003cbr\u003eTrump: 1,718,736 (57.8%)\u003cbr\u003eMargin: Trump +465,722 (15.67%)\u003cbr\u003eEV: 10","\u003cb\u003eMontana\u003c\u002fb\u003e\u003cbr\u003eBiden: 244,786 (41.6%)\u003cbr\u003eTrump: 343,602 (58.4%)\u003cbr\u003eMargin: Trump +98,816 (16.79%)\u003cbr\u003eEV: 3","\u003cb\u003eNebraska\u003c\u002fb\u003e\u003cbr\u003eBiden: 374,583 (40.2%)\u003cbr\u003eTrump: 556,846 (59.8%)\u003cbr\u003eMargin: Trump +182,263 (19.57%)\u003cbr\u003eEV: 5","\u003cb\u003eNevada\u003c\u002fb\u003e\u003cbr\u003eBiden: 703,486 (51.2%)\u003cbr\u003eTrump: 669,890 (48.8%)\u003cbr\u003eMargin: Biden +33,596 (2.45%)\u003cbr\u003eEV: 6\u003cbr\u003e\u003cb\u003e\u26a0 FRAUD ALLEGED\u003c\u002fb\u003e","\u003cb\u003eNew Hampshire\u003c\u002fb\u003e\u003cbr\u003eBiden: 424,937 (53.7%)\u003cbr\u003eTrump: 365,660 (46.3%)\u003cbr\u003eMargin: Biden +59,277 (7.50%)\u003cbr\u003eEV: 4","\u003cb\u003eNew Jersey\u003c\u002fb\u003e\u003cbr\u003eBiden: 2,608,335 (58.1%)\u003cbr\u003eTrump: 1,883,274 (41.9%)\u003cbr\u003eMargin: Biden +725,061 (16.14%)\u003cbr\u003eEV: 14","\u003cb\u003eNew Mexico\u003c\u002fb\u003e\u003cbr\u003eBiden: 501,614 (55.5%)\u003cbr\u003eTrump: 401,894 (44.5%)\u003cbr\u003eMargin: Biden +99,720 (11.04%)\u003cbr\u003eEV: 5","\u003cb\u003eNew York\u003c\u002fb\u003e\u003cbr\u003eBiden: 5,244,886 (61.7%)\u003cbr\u003eTrump: 3,251,261 (38.3%)\u003cbr\u003eMargin: Biden +1,993,625 (23.47%)\u003cbr\u003eEV: 29","\u003cb\u003eNorth Carolina\u003c\u002fb\u003e\u003cbr\u003eBiden: 2,684,292 (49.3%)\u003cbr\u003eTrump: 2,758,775 (50.7%)\u003cbr\u003eMargin: Trump +74,483 (1.37%)\u003cbr\u003eEV: 15","\u003cb\u003eNorth Dakota\u003c\u002fb\u003e\u003cbr\u003eBiden: 114,902 (32.8%)\u003cbr\u003eTrump: 235,595 (67.2%)\u003cbr\u003eMargin: Trump +120,693 (34.43%)\u003cbr\u003eEV: 3","\u003cb\u003eOhio\u003c\u002fb\u003e\u003cbr\u003eBiden: 2,679,165 (45.9%)\u003cbr\u003eTrump: 3,154,834 (54.1%)\u003cbr\u003eMargin: Trump +475,669 (8.15%)\u003cbr\u003eEV: 18","\u003cb\u003eOklahoma\u003c\u002fb\u003e\u003cbr\u003eBiden: 503,890 (33.1%)\u003cbr\u003eTrump: 1,020,280 (66.9%)\u003cbr\u003eMargin: Trump +516,390 (33.88%)\u003cbr\u003eEV: 7","\u003cb\u003eOregon\u003c\u002fb\u003e\u003cbr\u003eBiden: 1,340,383 (58.3%)\u003cbr\u003eTrump: 958,448 (41.7%)\u003cbr\u003eMargin: Biden +381,935 (16.61%)\u003cbr\u003eEV: 7","\u003cb\u003ePennsylvania\u003c\u002fb\u003e\u003cbr\u003eBiden: 3,458,229 (50.6%)\u003cbr\u003eTrump: 3,377,674 (49.4%)\u003cbr\u003eMargin: Biden +80,555 (1.18%)\u003cbr\u003eEV: 20\u003cbr\u003e\u003cb\u003e\u26a0 FRAUD ALLEGED\u003c\u002fb\u003e","\u003cb\u003eRhode Island\u003c\u002fb\u003e\u003cbr\u003eBiden: 307,486 (60.6%)\u003cbr\u003eTrump: 199,922 (39.4%)\u003cbr\u003eMargin: Biden +107,564 (21.20%)\u003cbr\u003eEV: 4","\u003cb\u003eSouth Carolina\u003c\u002fb\u003e\u003cbr\u003eBiden: 1,091,541 (44.1%)\u003cbr\u003eTrump: 1,385,894 (55.9%)\u003cbr\u003eMargin: Trump +294,353 (11.88%)\u003cbr\u003eEV: 9","\u003cb\u003eSouth Dakota\u003c\u002fb\u003e\u003cbr\u003eBiden: 150,471 (36.6%)\u003cbr\u003eTrump: 261,043 (63.4%)\u003cbr\u003eMargin: Trump +110,572 (26.87%)\u003cbr\u003eEV: 3","\u003cb\u003eTennessee\u003c\u002fb\u003e\u003cbr\u003eBiden: 1,143,711 (38.2%)\u003cbr\u003eTrump: 1,852,475 (61.8%)\u003cbr\u003eMargin: Trump +708,764 (23.66%)\u003cbr\u003eEV: 11","\u003cb\u003eTexas\u003c\u002fb\u003e\u003cbr\u003eBiden: 5,259,126 (47.2%)\u003cbr\u003eTrump: 5,890,347 (52.8%)\u003cbr\u003eMargin: Trump +631,221 (5.66%)\u003cbr\u003eEV: 38","\u003cb\u003eUtah\u003c\u002fb\u003e\u003cbr\u003eBiden: 560,282 (39.3%)\u003cbr\u003eTrump: 865,140 (60.7%)\u003cbr\u003eMargin: Trump +304,858 (21.39%)\u003cbr\u003eEV: 6","\u003cb\u003eVermont\u003c\u002fb\u003e\u003cbr\u003eBiden: 242,820 (68.3%)\u003cbr\u003eTrump: 112,704 (31.7%)\u003cbr\u003eMargin: Biden +130,116 (36.60%)\u003cbr\u003eEV: 3","\u003cb\u003eVirginia\u003c\u002fb\u003e\u003cbr\u003eBiden: 2,413,568 (55.2%)\u003cbr\u003eTrump: 1,962,430 (44.8%)\u003cbr\u003eMargin: Biden +451,138 (10.31%)\u003cbr\u003eEV: 13","\u003cb\u003eWashington\u003c\u002fb\u003e\u003cbr\u003eBiden: 2,369,612 (59.9%)\u003cbr\u003eTrump: 1,584,651 (40.1%)\u003cbr\u003eMargin: Biden +784,961 (19.85%)\u003cbr\u003eEV: 12","\u003cb\u003eWest Virginia\u003c\u002fb\u003e\u003cbr\u003eBiden: 235,984 (30.2%)\u003cbr\u003eTrump: 545,382 (69.8%)\u003cbr\u003eMargin: Trump +309,398 (39.60%)\u003cbr\u003eEV: 5","\u003cb\u003eWisconsin\u003c\u002fb\u003e\u003cbr\u003eBiden: 1,630,866 (50.3%)\u003cbr\u003eTrump: 1,610,184 (49.7%)\u003cbr\u003eMargin: Biden +20,682 (0.64%)\u003cbr\u003eEV: 10\u003cbr\u003e\u003cb\u003e\u26a0 FRAUD ALLEGED\u003c\u002fb\u003e","\u003cb\u003eWyoming\u003c\u002fb\u003e\u003cbr\u003eBiden: 73,491 (27.5%)\u003cbr\u003eTrump: 193,559 (72.5%)\u003cbr\u003eMargin: Trump +120,068 (44.96%)\u003cbr\u003eEV: 3"],"locationmode":"USA-states","locations":["AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"],"marker":{"line":{"color":"#30363D","width":1}},"name":"","z":[-25.821431471203734,-10.523697447698623,0.31366335825862696,-28.424866555966297,29.821372265158452,13.876638984600305,20.390098176155693,19.253488329968945,88.93390769523889,-3.389509324283115,0.23865932581729016,30.065329293029766,-31.754285850155743,17.318087465613843,-16.390011615339787,-8.366526169274108,-14.986856511262706,-26.400205800525935,-18.9288809125821,9.340809164007947,34.05809409418468,34.231099080296296,2.8271186888189206,7.279027297133336,-16.76997165477772,-15.671641288802894,-16.79436018409621,-19.568104493203453,2.446234680087609,7.497751699032503,16.142567173589686,11.036980303439483,23.465048333085573,-1.368401307571632,-34.43481684579326,-8.153395295405433,-33.88007899381303,16.61431397088346,1.1784105186981149,21.19871976791852,-11.881361165883263,-26.869559723362997,-23.655540744132708,-5.661442473559064,-21.38721024370327,36.59837310561312,10.309373998799817,19.851006369581388,-39.597064627844055,0.6381265330679873,-44.960868751170196],"zmax":60,"zmin":-60,"type":"choropleth"},{"hoverinfo":"text","hovertext":"\u003cb\u003e\u26a0 Georgia\u003c\u002fb\u003e\u003cbr\u003eBiden +11,779 (0.24%)","lat":[32.6],"lon":[-83.4],"marker":{"color":"#F59E0B","line":{"color":"#000","width":1.5},"size":16,"symbol":"star"},"mode":"markers+text","showlegend":false,"text":["GA"],"textfont":{"color":"#F59E0B","family":"Inter, sans-serif","size":9},"textposition":"top center","type":"scattergeo"},{"hoverinfo":"text","hovertext":"\u003cb\u003e\u26a0 Arizona\u003c\u002fb\u003e\u003cbr\u003eBiden +10,457 (0.31%)","lat":[34.2],"lon":[-111.6],"marker":{"color":"#F59E0B","line":{"color":"#000","width":1.5},"size":16,"symbol":"star"},"mode":"markers+text","showlegend":false,"text":["AZ"],"textfont":{"color":"#F59E0B","family":"Inter, sans-serif","size":9},"textposition":"top center","type":"scattergeo"},{"hoverinfo":"text","hovertext":"\u003cb\u003e\u26a0 Wisconsin\u003c\u002fb\u003e\u003cbr\u003eBiden +20,682 (0.64%)","lat":[44.5],"lon":[-89.5],"marker":{"color":"#F59E0B","line":{"color":"#000","width":1.5},"size":16,"symbol":"star"},"mode":"markers+text","showlegend":false,"text":["WI"],"textfont":{"color":"#F59E0B","family":"Inter, sans-serif","size":9},"textposition":"top center","type":"scattergeo"},{"hoverinfo":"text","hovertext":"\u003cb\u003e\u26a0 Pennsylvania\u003c\u002fb\u003e\u003cbr\u003eBiden +80,555 (1.18%)","lat":[40.9],"lon":[-77.2],"marker":{"color":"#F59E0B","line":{"color":"#000","width":1.5},"size":16,"symbol":"star"},"mode":"markers+text","showlegend":false,"text":["PA"],"textfont":{"color":"#F59E0B","family":"Inter, sans-serif","size":9},"textposition":"top center","type":"scattergeo"},{"hoverinfo":"text","hovertext":"\u003cb\u003e\u26a0 Michigan\u003c\u002fb\u003e\u003cbr\u003eBiden +154,188 (2.83%)","lat":[44.3],"lon":[-85.5],"marker":{"color":"#F59E0B","line":{"color":"#000","width":1.5},"size":16,"symbol":"star"},"mode":"markers+text","showlegend":false,"text":["MI"],"textfont":{"color":"#F59E0B","family":"Inter, sans-serif","size":9},"textposition":"top center","type":"scattergeo"},{"hoverinfo":"text","hovertext":"\u003cb\u003e\u26a0 Nevada\u003c\u002fb\u003e\u003cbr\u003eBiden +33,596 (2.45%)","lat":[38.8],"lon":[-116.4],"marker":{"color":"#F59E0B","line":{"color":"#000","width":1.5},"size":16,"symbol":"star"},"mode":"markers+text","showlegend":false,"text":["NV"],"textfont":{"color":"#F59E0B","family":"Inter, sans-serif","size":9},"textposition":"top center","type":"scattergeo"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmapgl":[{"type":"heatmapgl","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"font":{"family":"Inter, sans-serif","color":"#E6EDF3"},"margin":{"t":90,"b":60,"l":80,"r":40},"hoverlabel":{"font":{"color":"#E6EDF3"},"bgcolor":"#2D333B","bordercolor":"#30363D"},"legend":{"font":{"color":"#E6EDF3"},"bgcolor":"rgba(22,27,34,0.9)","bordercolor":"#30363D","borderwidth":1},"geo":{"scope":"usa","bgcolor":"#161B22","lakecolor":"#0D1117","landcolor":"#0D1117","subunitcolor":"#30363D","showlakes":true,"showland":true},"paper_bgcolor":"#161B22","plot_bgcolor":"#0D1117","title":{"text":"\u003cb\u003e2020 U.S. Presidential Election \u2014 Certified Results\u003c\u002fb\u003e\u003cbr\u003e\u003csup\u003e\u2605 = States where election fraud was alleged  |  Blue = Biden, Red = Trump\u003c\u002fsup\u003e"},"height":520},                        {"responsive": true}                    )                };                            </script>        </div></div>
+</section>
+    <div class="divider"></div>
+
+    
+<section id="margins" class="rpt-section">
+  <div class="sec-hdr">
+    <div>
+      <div class="chapter-label">Chapter 1 · The 2020 Result</div>
+      <h2 class="sec-title">Biden's Margin in the Six Contested States</h2>
+    </div>
+    <span class="src-badge">Source: FEC Certified Results</span>
+  </div>
+  <p class="sec-desc">Georgia (11,779 votes, 0.23%) and Arizona (10,457 votes, 0.31%) were decided by the narrowest margins. These are the states where fraud claims were most concentrated — and where the least fraud would be needed to flip the result. But even here, the number of votes that would need to be manipulated is in the thousands.</p>
+  <div class="chart-card"><div>                            <div id="1a00550c-cd16-45b1-b4d6-2e81176567b2" class="plotly-graph-div" style="height:420px; width:100%;"></div>            <script type="text/javascript">                                    window.PLOTLYENV=window.PLOTLYENV || {};                                    if (document.getElementById("1a00550c-cd16-45b1-b4d6-2e81176567b2")) {                    Plotly.newPlot(                        "1a00550c-cd16-45b1-b4d6-2e81176567b2",                        [{"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e\u003cbr\u003eBiden +%{x:,} votes\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#2563EB"},"name":"Vote margin","opacity":0.85,"orientation":"h","text":["10,457","11,779","20,682","33,596","80,555","154,188"],"textfont":{"color":"#E6EDF3","size":12},"textposition":"outside","x":[10457,11779,20682,33596,80555,154188],"y":["Arizona","Georgia","Wisconsin","Nevada","Pennsylvania","Michigan"],"type":"bar","xaxis":"x","yaxis":"y"},{"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e\u003cbr\u003eBiden +%{x:.2f}% of total votes\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#14B8A6"},"name":"% margin","opacity":0.85,"orientation":"h","text":["0.31%","0.24%","0.64%","2.45%","1.18%","2.83%"],"textfont":{"color":"#E6EDF3","size":12},"textposition":"outside","x":[0.31366335825862696,0.23865932581729016,0.6381265330679873,2.446234680087609,1.1784105186981149,2.8271186888189206],"y":["Arizona","Georgia","Wisconsin","Nevada","Pennsylvania","Michigan"],"type":"bar","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmapgl":[{"type":"heatmapgl","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"xaxis":{"anchor":"y","domain":[0.0,0.49500000000000005],"tickfont":{"color":"#8B949E"},"gridcolor":"#21262D","linecolor":"#30363D"},"yaxis":{"anchor":"x","domain":[0.0,1.0],"tickfont":{"color":"#E6EDF3","size":13},"gridcolor":"#21262D","linecolor":"#30363D"},"xaxis2":{"anchor":"y2","domain":[0.5950000000000001,1.0],"tickfont":{"color":"#8B949E"},"gridcolor":"#21262D","linecolor":"#30363D"},"yaxis2":{"anchor":"x2","domain":[0.0,1.0],"tickfont":{"color":"#E6EDF3","size":13},"gridcolor":"#21262D","linecolor":"#30363D"},"annotations":[{"font":{"size":13,"color":"#8B949E"},"showarrow":false,"text":"Biden's Margin \u2014 Absolute Votes","x":0.24750000000000003,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":13,"color":"#8B949E"},"showarrow":false,"text":"Biden's Margin \u2014 % of Total Votes Cast","x":0.7975000000000001,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"font":{"family":"Inter, sans-serif","color":"#E6EDF3"},"title":{"font":{"size":16,"color":"#E6EDF3"},"text":"\u003cb\u003eBiden's Margin in the Six Contested States\u003c\u002fb\u003e\u003cbr\u003e\u003csup\u003eGeorgia and Arizona decided by fewer than 0.3% of votes cast\u003c\u002fsup\u003e"},"margin":{"t":90,"b":40,"l":130,"r":80},"hoverlabel":{"font":{"color":"#E6EDF3"},"bgcolor":"#2D333B","bordercolor":"#30363D"},"paper_bgcolor":"#161B22","plot_bgcolor":"#0D1117","height":420,"showlegend":false},                        {"responsive": true}                    )                };                            </script>        </div></div>
+</section>
+    <div class="divider"></div>
+
+    
+<section id="nat-vs-swing" class="rpt-section">
+  <div class="sec-hdr">
+    <div>
+      <div class="chapter-label">Chapter 1 · The 2020 Result</div>
+      <h2 class="sec-title">National Popular Vote vs Swing-State Margins</h2>
+    </div>
+    <span class="src-badge">Source: FEC Certified Results</span>
+  </div>
+  <p class="sec-desc">Biden won the national popular vote by over 7 million votes. The fraud theory requires believing that swing-state votes were secretly manipulated while the national total — compiled from thousands of independent county canvasses — was unaffected. A fraud large enough to flip swing states would also show up in the national total.</p>
+  <div class="chart-card"><div>                            <div id="a33c06fa-e730-48d0-a13a-9d562bdd13e7" class="plotly-graph-div" style="height:420px; width:100%;"></div>            <script type="text/javascript">                                    window.PLOTLYENV=window.PLOTLYENV || {};                                    if (document.getElementById("a33c06fa-e730-48d0-a13a-9d562bdd13e7")) {                    Plotly.newPlot(                        "a33c06fa-e730-48d0-a13a-9d562bdd13e7",                        [{"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e\u003cbr\u003e%{x:,}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":["#2563EB","#14B8A6","#14B8A6","#14B8A6","#14B8A6","#14B8A6","#14B8A6"]},"opacity":0.85,"orientation":"h","showlegend":false,"text":["7,059,912","11,779","10,457","20,682","80,555","154,188","33,596"],"textfont":{"color":"#E6EDF3","size":11},"textposition":"outside","x":[7059912,11779,10457,20682,80555,154188,33596],"y":["National popular vote","Georgia","Arizona","Wisconsin","Pennsylvania","Michigan","Nevada"],"type":"bar","xaxis":"x","yaxis":"y"},{"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e\u003cbr\u003e%{x:,}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":["#2563EB","#14B8A6","#14B8A6","#14B8A6","#14B8A6","#14B8A6","#14B8A6"]},"opacity":0.85,"orientation":"h","showlegend":false,"text":["4.54%","0.24%","0.31%","0.64%","1.18%","2.83%","2.45%"],"textfont":{"color":"#E6EDF3","size":11},"textposition":"outside","x":[4.539967406743309,0.23865932581729016,0.31366335825862696,0.6381265330679873,1.1784105186981149,2.8271186888189206,2.446234680087609],"y":["National popular vote","Georgia","Arizona","Wisconsin","Pennsylvania","Michigan","Nevada"],"type":"bar","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmapgl":[{"type":"heatmapgl","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"xaxis":{"anchor":"y","domain":[0.0,0.49500000000000005],"tickfont":{"color":"#8B949E"},"gridcolor":"#21262D","linecolor":"#30363D"},"yaxis":{"anchor":"x","domain":[0.0,1.0],"tickfont":{"color":"#E6EDF3","size":12},"gridcolor":"#21262D","linecolor":"#30363D"},"xaxis2":{"anchor":"y2","domain":[0.5950000000000001,1.0],"tickfont":{"color":"#8B949E"},"gridcolor":"#21262D","linecolor":"#30363D"},"yaxis2":{"anchor":"x2","domain":[0.0,1.0],"tickfont":{"color":"#E6EDF3","size":12},"gridcolor":"#21262D","linecolor":"#30363D"},"annotations":[{"font":{"size":13,"color":"#8B949E"},"showarrow":false,"text":"Absolute Margin (votes)","x":0.24750000000000003,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":13,"color":"#8B949E"},"showarrow":false,"text":"Margin as % of Votes Cast","x":0.7975000000000001,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"font":{"family":"Inter, sans-serif","color":"#E6EDF3"},"title":{"font":{"size":14,"color":"#E6EDF3"},"text":"\u003cb\u003eNational Popular Vote vs Swing-State Margins\u003c\u002fb\u003e\u003cbr\u003e\u003csup\u003eBiden won the national popular vote by 7.06 million \u2014 the fraud theory requires the narrow swing states to have been rigged while the national total went unquestioned.\u003c\u002fsup\u003e"},"margin":{"t":100,"b":40,"l":160,"r":120},"hoverlabel":{"font":{"color":"#E6EDF3"},"bgcolor":"#2D333B","bordercolor":"#30363D"},"paper_bgcolor":"#161B22","plot_bgcolor":"#0D1117","height":420},                        {"responsive": true}                    )                };                            </script>        </div></div>
+</section>
+    <div class="divider"></div>
+
+    <!-- CHAPTER 2 -->
+    <section id="fraud-chapter" class="chapter-section">
+      <div class="chapter-hero">
+        <h2>Chapter 2 &middot; The Scale of Fraud Required</h2>
+        <p>How many votes would actually need to be fraudulent — and what percentage of total
+        ballots cast does that represent? Even Georgia, the closest state, would require
+        thousands of precisely-executed fraudulent acts, each of which would need to survive
+        a full hand recount of paper ballots.</p>
+      </div>
+    </section>
+
+    
+<section id="fraud-required" class="rpt-section">
+  <div class="sec-hdr">
+    <div>
+      <div class="chapter-label">Chapter 2 · The Scale of Fraud Required</div>
+      <h2 class="sec-title">Fraudulent Votes Required to Flip Each Contested State</h2>
+    </div>
+    <span class="src-badge">Source: Computed from FEC certified margins</span>
+  </div>
+  <p class="sec-desc">Scenario A (vote switching): each manipulated vote shifts the margin by 2, so half the margin +1 votes need to be switched. Scenario B (ballot stuffing/removal): the full margin + 1 ballots must appear or disappear. Michigan's 154,188-vote margin would require more than 77,000 switched votes — or 154,189 fake ballots — to be undetected.</p>
+  <div class="chart-card"><div>                            <div id="5c974166-ad47-40e6-8b88-b3a6de65a4fd" class="plotly-graph-div" style="height:420px; width:100%;"></div>            <script type="text/javascript">                                    window.PLOTLYENV=window.PLOTLYENV || {};                                    if (document.getElementById("5c974166-ad47-40e6-8b88-b3a6de65a4fd")) {                    Plotly.newPlot(                        "5c974166-ad47-40e6-8b88-b3a6de65a4fd",                        [{"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e\u003cbr\u003evotes to switch: %{x:,}\u003cbr\u003eTotal votes cast: 3,333,829\u003cbr\u003e4,935,487\u003cbr\u003e3,241,050\u003cbr\u003e1,373,376\u003cbr\u003e6,835,903\u003cbr\u003e5,453,892\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#8B5CF6"},"name":"votes to switch","opacity":0.85,"orientation":"h","text":["5,230\u003cbr\u003e(0.157%)","5,891\u003cbr\u003e(0.119%)","10,342\u003cbr\u003e(0.319%)","16,799\u003cbr\u003e(1.223%)","40,279\u003cbr\u003e(0.589%)","77,095\u003cbr\u003e(1.414%)"],"textfont":{"color":"#E6EDF3","size":10},"textposition":"outside","x":[5230,5891,10342,16799,40279,77095],"y":["Arizona","Georgia","Wisconsin","Nevada","Pennsylvania","Michigan"],"type":"bar","xaxis":"x","yaxis":"y"},{"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e\u003cbr\u003efake ballots needed: %{x:,}\u003cbr\u003eTotal votes cast: 3,333,829\u003cbr\u003e4,935,487\u003cbr\u003e3,241,050\u003cbr\u003e1,373,376\u003cbr\u003e6,835,903\u003cbr\u003e5,453,892\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#F59E0B"},"name":"fake ballots needed","opacity":0.85,"orientation":"h","text":["10,458\u003cbr\u003e(0.314%)","11,780\u003cbr\u003e(0.239%)","20,683\u003cbr\u003e(0.638%)","33,597\u003cbr\u003e(2.446%)","80,556\u003cbr\u003e(1.178%)","154,189\u003cbr\u003e(2.827%)"],"textfont":{"color":"#E6EDF3","size":10},"textposition":"outside","x":[10458,11780,20683,33597,80556,154189],"y":["Arizona","Georgia","Wisconsin","Nevada","Pennsylvania","Michigan"],"type":"bar","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmapgl":[{"type":"heatmapgl","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"xaxis":{"anchor":"y","domain":[0.0,0.45],"tickfont":{"color":"#8B949E"},"gridcolor":"#21262D","linecolor":"#30363D"},"yaxis":{"anchor":"x","domain":[0.0,1.0],"tickfont":{"color":"#E6EDF3","size":13},"gridcolor":"#21262D","linecolor":"#30363D"},"xaxis2":{"anchor":"y2","domain":[0.55,1.0],"tickfont":{"color":"#8B949E"},"gridcolor":"#21262D","linecolor":"#30363D"},"yaxis2":{"anchor":"x2","domain":[0.0,1.0],"tickfont":{"color":"#E6EDF3","size":13},"gridcolor":"#21262D","linecolor":"#30363D"},"annotations":[{"font":{"size":12,"color":"#8B949E"},"showarrow":false,"text":"Scenario A: Vote Switching (e.g. machine manipulation)","x":0.225,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":12,"color":"#8B949E"},"showarrow":false,"text":"Scenario B: Ballot Stuffing \u002f Suppression","x":0.775,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"font":{"family":"Inter, sans-serif","color":"#E6EDF3"},"title":{"font":{"size":15,"color":"#E6EDF3"},"text":"\u003cb\u003eFraudulent Votes Required to Flip Each Contested State\u003c\u002fb\u003e\u003cbr\u003e\u003csup\u003eScenario A: each switched vote shifts the margin by 2 (Biden \u22121, Trump +1). Scenario B: net ballots added\u002fremoved (margin + 1).\u003c\u002fsup\u003e"},"margin":{"t":100,"b":40,"l":130,"r":110},"hoverlabel":{"font":{"color":"#E6EDF3"},"bgcolor":"#2D333B","bordercolor":"#30363D"},"paper_bgcolor":"#161B22","plot_bgcolor":"#0D1117","height":420,"showlegend":false},                        {"responsive": true}                    )                };                            </script>        </div></div>
+</section>
+    <div class="divider"></div>
+
+    
+<section id="fraud-pct" class="rpt-section">
+  <div class="sec-hdr">
+    <div>
+      <div class="chapter-label">Chapter 2 · The Scale of Fraud Required</div>
+      <h2 class="sec-title">Fraud Required as a Percentage of Total Votes Cast</h2>
+    </div>
+    <span class="src-badge">Source: Computed from FEC certified results</span>
+  </div>
+  <p class="sec-desc">Even tiny-seeming percentages represent thousands of coordinated fraudulent acts. Georgia's fraud requirement is 0.12% of state votes — but that is still 5,890 switched votes that would each have to survive a paper-ballot hand recount. Pennsylvania's 40,000+ switched votes represent 0.58% of that state's 6.9 million ballots.</p>
+  <div class="chart-card"><div>                            <div id="23b082cb-fd92-48c7-9f99-40242a2ea8c7" class="plotly-graph-div" style="height:460px; width:100%;"></div>            <script type="text/javascript">                                    window.PLOTLYENV=window.PLOTLYENV || {};                                    if (document.getElementById("23b082cb-fd92-48c7-9f99-40242a2ea8c7")) {                    Plotly.newPlot(                        "23b082cb-fd92-48c7-9f99-40242a2ea8c7",                        [{"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e\u003cbr\u003e%{x:.4f}% of state votes\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#8B5CF6"},"name":"Vote-switching (Scenario A)","opacity":0.85,"orientation":"h","text":["0.119% (5,891 votes)","0.157% (5,230 votes)","0.319% (10,342 votes)","0.589% (40,279 votes)","1.223% (16,799 votes)","1.414% (77,095 votes)"],"textfont":{"color":"#E6EDF3","size":11},"textposition":"outside","x":[0.11936005504623962,0.15687667243880835,0.31909412073247867,0.5892272023169434,1.223190153315625,1.41357767993939],"y":["Georgia","Arizona","Wisconsin","Pennsylvania","Nevada","Michigan"],"type":"bar"},{"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e\u003cbr\u003e%{x:.4f}% of state votes\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#F59E0B"},"name":"Ballot stuffing (Scenario B)","opacity":0.85,"orientation":"h","text":["0.239% (11,780 votes)","0.314% (10,458 votes)","0.638% (20,683 votes)","1.178% (80,556 votes)","2.446% (33,597 votes)","2.827% (154,189 votes)"],"textfont":{"color":"#E6EDF3","size":11},"textposition":"outside","x":[0.2386795872423532,0.3136933537982902,0.6381573872664723,1.1784251473433722,2.4463074933594298,2.8271370243488505],"y":["Georgia","Arizona","Wisconsin","Pennsylvania","Nevada","Michigan"],"type":"bar"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmapgl":[{"type":"heatmapgl","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"shapes":[{"line":{"color":"#DC2626","dash":"dash","width":1.5},"type":"line","x0":0.5,"x1":0.5,"xref":"x","y0":0,"y1":1,"yref":"y domain"}],"annotations":[{"font":{"color":"#DC2626","size":11},"showarrow":false,"text":"0.5% (typical audit trigger threshold)","x":0.5,"xanchor":"left","xref":"x","y":1,"yanchor":"top","yref":"y domain"}],"font":{"family":"Inter, sans-serif","color":"#E6EDF3"},"margin":{"t":90,"b":50,"l":130,"r":260},"hoverlabel":{"font":{"color":"#E6EDF3"},"bgcolor":"#2D333B","bordercolor":"#30363D"},"legend":{"font":{"color":"#E6EDF3"},"bgcolor":"rgba(22,27,34,0.9)","bordercolor":"#30363D","borderwidth":1},"xaxis":{"tickfont":{"color":"#8B949E"},"title":{"text":"Fraudulent Votes as % of State Total"},"ticksuffix":"%","gridcolor":"#21262D","linecolor":"#30363D"},"yaxis":{"tickfont":{"color":"#E6EDF3","size":13},"gridcolor":"#21262D","linecolor":"#30363D"},"paper_bgcolor":"#161B22","plot_bgcolor":"#0D1117","title":{"text":"\u003cb\u003eFraud Required as a Percentage of Total Votes Cast in Each State\u003c\u002fb\u003e\u003cbr\u003e\u003csup\u003eEven the 'smallest' fraud scenario represents tens of thousands of coordinated acts\u003c\u002fsup\u003e"},"height":460,"barmode":"group"},                        {"responsive": true}                    )                };                            </script>        </div></div>
+</section>
+    <div class="divider"></div>
+
+    <!-- CHAPTER 3 -->
+    <section id="paths-chapter" class="chapter-section">
+      <div class="chapter-hero">
+        <h2>Chapter 3 &middot; Electoral Paths to 270</h2>
+        <p>No single contested state gives Trump the 38 additional electoral votes he would need.
+        Reaching 270 requires flipping a minimum of 3–4 states simultaneously — meaning fraud
+        would have to be orchestrated across multiple independent state election systems,
+        each with its own canvassing process, observers, and audits.</p>
+      </div>
+    </section>
+
+    
+<section id="ev-paths" class="rpt-section">
+  <div class="sec-hdr">
+    <div>
+      <div class="chapter-label">Chapter 3 · Electoral Paths to 270</div>
+      <h2 class="sec-title">Which Combinations of States Would Flip the Election?</h2>
+    </div>
+    <span class="src-badge">Source: Computed from FEC certified margins and EV allocations</span>
+  </div>
+  <p class="sec-desc">Every viable combination of the six contested states that would give Trump ≥270 electoral votes, ranked by minimum fraud required. The cheapest path — Georgia + Arizona + Wisconsin + Nevada — still requires switching nearly 38,000 votes or fabricating 76,000+ ballots across four independent state election systems.</p>
+  <div class="chart-card"><div>                            <div id="e2661910-e180-4a52-922a-199bfdfe9998" class="plotly-graph-div" style="height:600px; width:100%;"></div>            <script type="text/javascript">                                    window.PLOTLYENV=window.PLOTLYENV || {};                                    if (document.getElementById("e2661910-e180-4a52-922a-199bfdfe9998")) {                    Plotly.newPlot(                        "e2661910-e180-4a52-922a-199bfdfe9998",                        [{"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e\u003cbr\u003eFraud needed: %{x:,}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":["#2563EB","#14B8A6","#2563EB","#14B8A6","#14B8A6","#22C55E","#2563EB","#2563EB","#2563EB","#14B8A6","#2563EB","#14B8A6","#14B8A6","#14B8A6","#2563EB"]},"name":"Fraud needed","opacity":0.88,"orientation":"h","text":["105,015&nbsp;&nbsp;\u2192 Trump 281 EV","99,785&nbsp;&nbsp;\u2192 Trump 270 EV","98,558&nbsp;&nbsp;\u2192 Trump 285 EV","93,328&nbsp;&nbsp;\u2192 Trump 274 EV","88,216&nbsp;&nbsp;\u2192 Trump 275 EV","78,541&nbsp;&nbsp;\u2192 Trump 295 EV","73,311&nbsp;&nbsp;\u2192 Trump 284 EV","72,650&nbsp;&nbsp;\u2192 Trump 279 EV","68,199&nbsp;&nbsp;\u2192 Trump 285 EV","62,969&nbsp;&nbsp;\u2192 Trump 274 EV","61,742&nbsp;&nbsp;\u2192 Trump 289 EV","56,512&nbsp;&nbsp;\u2192 Trump 278 EV","55,851&nbsp;&nbsp;\u2192 Trump 273 EV","51,400&nbsp;&nbsp;\u2192 Trump 279 EV","38,262&nbsp;&nbsp;\u2192 Trump 275 EV"],"textfont":{"color":"#E6EDF3","size":10},"textposition":"outside","x":[105015,99785,98558,93328,88216,78541,73311,72650,68199,62969,61742,56512,55851,51400,38262],"y":["Georgia + Arizona + Michigan + Nevada","Georgia + Michigan + Nevada","Georgia + Arizona + Wisconsin + Michigan","Georgia + Wisconsin + Michigan","Georgia + Arizona + Michigan","Georgia + Arizona + Wisconsin + Pennsylvania + Nevada","Georgia + Wisconsin + Pennsylvania + Nevada","Arizona + Wisconsin + Pennsylvania + Nevada","Georgia + Arizona + Pennsylvania + Nevada","Georgia + Pennsylvania + Nevada","Georgia + Arizona + Wisconsin + Pennsylvania","Georgia + Wisconsin + Pennsylvania","Arizona + Wisconsin + Pennsylvania","Georgia + Arizona + Pennsylvania","Georgia + Arizona + Wisconsin + Nevada"],"type":"bar","xaxis":"x","yaxis":"y"},{"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e\u003cbr\u003eFraud needed: %{x:,}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":["#2563EB","#14B8A6","#2563EB","#14B8A6","#14B8A6","#22C55E","#2563EB","#2563EB","#2563EB","#14B8A6","#2563EB","#14B8A6","#14B8A6","#14B8A6","#2563EB"]},"name":"Fraud needed","opacity":0.88,"orientation":"h","text":["210,024&nbsp;&nbsp;\u2192 Trump 281 EV","199,566&nbsp;&nbsp;\u2192 Trump 270 EV","197,110&nbsp;&nbsp;\u2192 Trump 285 EV","186,652&nbsp;&nbsp;\u2192 Trump 274 EV","176,427&nbsp;&nbsp;\u2192 Trump 275 EV","157,074&nbsp;&nbsp;\u2192 Trump 295 EV","146,616&nbsp;&nbsp;\u2192 Trump 284 EV","145,294&nbsp;&nbsp;\u2192 Trump 279 EV","136,391&nbsp;&nbsp;\u2192 Trump 285 EV","125,933&nbsp;&nbsp;\u2192 Trump 274 EV","123,477&nbsp;&nbsp;\u2192 Trump 289 EV","113,019&nbsp;&nbsp;\u2192 Trump 278 EV","111,697&nbsp;&nbsp;\u2192 Trump 273 EV","102,794&nbsp;&nbsp;\u2192 Trump 279 EV","76,518&nbsp;&nbsp;\u2192 Trump 275 EV"],"textfont":{"color":"#E6EDF3","size":10},"textposition":"outside","x":[210024,199566,197110,186652,176427,157074,146616,145294,136391,125933,123477,113019,111697,102794,76518],"y":["Georgia + Arizona + Michigan + Nevada","Georgia + Michigan + Nevada","Georgia + Arizona + Wisconsin + Michigan","Georgia + Wisconsin + Michigan","Georgia + Arizona + Michigan","Georgia + Arizona + Wisconsin + Pennsylvania + Nevada","Georgia + Wisconsin + Pennsylvania + Nevada","Arizona + Wisconsin + Pennsylvania + Nevada","Georgia + Arizona + Pennsylvania + Nevada","Georgia + Pennsylvania + Nevada","Georgia + Arizona + Wisconsin + Pennsylvania","Georgia + Wisconsin + Pennsylvania","Arizona + Wisconsin + Pennsylvania","Georgia + Arizona + Pennsylvania","Georgia + Arizona + Wisconsin + Nevada"],"type":"bar","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmapgl":[{"type":"heatmapgl","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"xaxis":{"anchor":"y","domain":[0.0,0.45],"tickfont":{"color":"#8B949E"},"gridcolor":"#21262D","linecolor":"#30363D"},"yaxis":{"anchor":"x","domain":[0.0,1.0],"tickfont":{"color":"#E6EDF3","size":11},"gridcolor":"#21262D","linecolor":"#30363D"},"xaxis2":{"anchor":"y2","domain":[0.55,1.0],"tickfont":{"color":"#8B949E"},"gridcolor":"#21262D","linecolor":"#30363D"},"yaxis2":{"anchor":"x2","domain":[0.0,1.0],"tickfont":{"color":"#E6EDF3","size":11},"gridcolor":"#21262D","linecolor":"#30363D"},"annotations":[{"font":{"size":12,"color":"#8B949E"},"showarrow":false,"text":"Vote Switches Required (Scenario A)","x":0.225,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":12,"color":"#8B949E"},"showarrow":false,"text":"Fake Ballots Required (Scenario B)","x":0.775,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"font":{"family":"Inter, sans-serif","color":"#E6EDF3"},"title":{"font":{"size":15,"color":"#E6EDF3"},"text":"\u003cb\u003ePaths to 270 \u2014 Which State Combinations Would Flip the Election?\u003c\u002fb\u003e\u003cbr\u003e\u003csup\u003eAll viable combinations of the 6 contested states that would give Trump \u2265270 EV, ranked by minimum fraud required\u003c\u002fsup\u003e"},"margin":{"t":100,"b":40,"l":220,"r":160},"hoverlabel":{"font":{"color":"#E6EDF3"},"bgcolor":"#2D333B","bordercolor":"#30363D"},"paper_bgcolor":"#161B22","plot_bgcolor":"#0D1117","height":600,"showlegend":false},                        {"responsive": true}                    )                };                            </script>        </div></div>
+</section>
+    <div class="divider"></div>
+
+    <section id="paths-table" class="rpt-section">
+      <div class="sec-hdr">
+        <div>
+          <div class="chapter-label">Chapter 3 &middot; Electoral Paths</div>
+          <h2 class="sec-title">All Viable Flip Paths — Ranked by Minimum Fraud</h2>
+        </div>
+      </div>
+      <p class="sec-desc">
+        Every combination of the six contested states sufficient to reach 270 electoral votes for Trump,
+        from least to most fraud required. Note that even the minimum path requires fraud
+        across 4 states with different election systems, canvassing boards, and audit procedures.
+      </p>
+      
+    <div class="table-responsive">
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>States Flipped</th>
+            <th># States</th>
+            <th>Trump EV</th>
+            <th style="color:#8B5CF6">Votes to Switch (Scenario A)</th>
+            <th style="color:#F59E0B">Fake Ballots (Scenario B)</th>
+          </tr>
+        </thead>
+        <tbody>
+        <tr>
+          <td>Georgia + Arizona + Wisconsin + Nevada</td>
+          <td>4</td>
+          <td>275</td>
+          <td style="color:#8B5CF6">38,262</td>
+          <td style="color:#F59E0B">76,518</td>
+        </tr>
+        <tr>
+          <td>Georgia + Arizona + Pennsylvania</td>
+          <td>3</td>
+          <td>279</td>
+          <td style="color:#8B5CF6">51,400</td>
+          <td style="color:#F59E0B">102,794</td>
+        </tr>
+        <tr>
+          <td>Arizona + Wisconsin + Pennsylvania</td>
+          <td>3</td>
+          <td>273</td>
+          <td style="color:#8B5CF6">55,851</td>
+          <td style="color:#F59E0B">111,697</td>
+        </tr>
+        <tr>
+          <td>Georgia + Wisconsin + Pennsylvania</td>
+          <td>3</td>
+          <td>278</td>
+          <td style="color:#8B5CF6">56,512</td>
+          <td style="color:#F59E0B">113,019</td>
+        </tr>
+        <tr>
+          <td>Georgia + Arizona + Wisconsin + Pennsylvania</td>
+          <td>4</td>
+          <td>289</td>
+          <td style="color:#8B5CF6">61,742</td>
+          <td style="color:#F59E0B">123,477</td>
+        </tr>
+        <tr>
+          <td>Georgia + Pennsylvania + Nevada</td>
+          <td>3</td>
+          <td>274</td>
+          <td style="color:#8B5CF6">62,969</td>
+          <td style="color:#F59E0B">125,933</td>
+        </tr>
+        <tr>
+          <td>Georgia + Arizona + Pennsylvania + Nevada</td>
+          <td>4</td>
+          <td>285</td>
+          <td style="color:#8B5CF6">68,199</td>
+          <td style="color:#F59E0B">136,391</td>
+        </tr>
+        <tr>
+          <td>Arizona + Wisconsin + Pennsylvania + Nevada</td>
+          <td>4</td>
+          <td>279</td>
+          <td style="color:#8B5CF6">72,650</td>
+          <td style="color:#F59E0B">145,294</td>
+        </tr>
+        <tr>
+          <td>Georgia + Wisconsin + Pennsylvania + Nevada</td>
+          <td>4</td>
+          <td>284</td>
+          <td style="color:#8B5CF6">73,311</td>
+          <td style="color:#F59E0B">146,616</td>
+        </tr>
+        <tr>
+          <td>Georgia + Arizona + Wisconsin + Pennsylvania + Nevada</td>
+          <td>5</td>
+          <td>295</td>
+          <td style="color:#8B5CF6">78,541</td>
+          <td style="color:#F59E0B">157,074</td>
+        </tr>
+        <tr>
+          <td>Georgia + Arizona + Michigan</td>
+          <td>3</td>
+          <td>275</td>
+          <td style="color:#8B5CF6">88,216</td>
+          <td style="color:#F59E0B">176,427</td>
+        </tr>
+        <tr>
+          <td>Georgia + Wisconsin + Michigan</td>
+          <td>3</td>
+          <td>274</td>
+          <td style="color:#8B5CF6">93,328</td>
+          <td style="color:#F59E0B">186,652</td>
+        </tr></tbody>
+      </table>
+      <p style="font-size:11px;color:#8B949E;padding:10px 16px;margin:0">
+        Scenario A: each switched vote moves Biden −1 and Trump +1, shifting the margin by 2.
+        Scenario B: net fraudulent ballots added (for Trump) or removed (Biden's).
+        Source: certified FEC results.
+      </p>
+    </div>
+    </section>
+    <div class="divider"></div>
+
+    <!-- CHAPTER 4 -->
+    <section id="county-chapter" class="chapter-section">
+      <div class="chapter-hero">
+        <h2>Chapter 4 &middot; The Specific Fraud Claims</h2>
+        <p>Specific allegations targeted specific counties: suitcases of ballots in Fulton County GA,
+        Dominion machines in Maricopa County AZ, late-night ballot dumps in Wayne County MI.
+        Each claim was investigated — by Republican officials. Every single one was debunked.</p>
+      </div>
+    </section>
+
+    
+<section id="county-claims" class="rpt-section">
+  <div class="sec-hdr">
+    <div>
+      <div class="chapter-label">Chapter 4 · The Specific Fraud Claims</div>
+      <h2 class="sec-title">Vote Totals in the Specific Counties Targeted by Fraud Allegations</h2>
+    </div>
+    <span class="src-badge">Source: Certified county canvasses — GA, AZ, MI, WI, PA, NV</span>
+  </div>
+  <p class="sec-desc">Six counties were most prominently named in fraud allegations. Each county's certified results are shown alongside the Biden margin. For context, the right panel shows the county-level Biden margin vs the state-wide margin that would need to be erased.</p>
+  <div class="chart-card"><div>                            <div id="3ef3b28f-0369-41de-bd5f-2dd1c8302052" class="plotly-graph-div" style="height:460px; width:100%;"></div>            <script type="text/javascript">                                    window.PLOTLYENV=window.PLOTLYENV || {};                                    if (document.getElementById("3ef3b28f-0369-41de-bd5f-2dd1c8302052")) {                    Plotly.newPlot(                        "3ef3b28f-0369-41de-bd5f-2dd1c8302052",                        [{"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e\u003cbr\u003eBiden: %{x:,}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#2563EB"},"name":"Biden","opacity":0.85,"orientation":"h","text":["381,144","1,040,774","597,903","317,251","603,790","520,139"],"textfont":{"color":"#fff","size":10},"textposition":"inside","x":[381144,1040774,597903,317251,603790,520139],"y":["Fulton Co.\n(Atlanta, GA)","Maricopa Co.\n(Phoenix, AZ)","Wayne Co.\n(Detroit, MI)","Milwaukee Co.\n(WI)","Philadelphia Co.\n(PA)","Clark Co.\n(Las Vegas, NV)"],"type":"bar","xaxis":"x","yaxis":"y"},{"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e\u003cbr\u003eTrump: %{x:,}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#DC2626"},"name":"Trump","opacity":0.85,"orientation":"h","text":["136,863","995,665","265,671","134,357","132,943","432,327"],"textfont":{"color":"#fff","size":10},"textposition":"inside","x":[136863,995665,265671,134357,132943,432327],"y":["Fulton Co.\n(Atlanta, GA)","Maricopa Co.\n(Phoenix, AZ)","Wayne Co.\n(Detroit, MI)","Milwaukee Co.\n(WI)","Philadelphia Co.\n(PA)","Clark Co.\n(Las Vegas, NV)"],"type":"bar","xaxis":"x","yaxis":"y"},{"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e\u003cbr\u003eBiden margin: +%{x:,}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#2563EB"},"name":"Margin","opacity":0.85,"orientation":"h","showlegend":false,"text":["Biden +244,281","Biden +45,109","Biden +332,232","Biden +182,894","Biden +470,847","Biden +87,812"],"textfont":{"color":"#E6EDF3","size":10},"textposition":"outside","x":[244281,45109,332232,182894,470847,87812],"y":["Fulton Co.\n(Atlanta, GA)","Maricopa Co.\n(Phoenix, AZ)","Wayne Co.\n(Detroit, MI)","Milwaukee Co.\n(WI)","Philadelphia Co.\n(PA)","Clark Co.\n(Las Vegas, NV)"],"type":"bar","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmapgl":[{"type":"heatmapgl","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"xaxis":{"anchor":"y","domain":[0.0,0.54],"tickfont":{"color":"#8B949E"},"gridcolor":"#21262D","linecolor":"#30363D"},"yaxis":{"anchor":"x","domain":[0.0,1.0],"tickfont":{"color":"#E6EDF3","size":11},"gridcolor":"#21262D","linecolor":"#30363D"},"xaxis2":{"anchor":"y2","domain":[0.64,1.0],"tickfont":{"color":"#8B949E"},"gridcolor":"#21262D","linecolor":"#30363D"},"yaxis2":{"anchor":"x2","domain":[0.0,1.0],"tickfont":{"color":"#E6EDF3","size":11},"gridcolor":"#21262D","linecolor":"#30363D"},"annotations":[{"font":{"size":12,"color":"#8B949E"},"showarrow":false,"text":"Vote Totals in Claimed-Fraud Counties","x":0.27,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":12,"color":"#8B949E"},"showarrow":false,"text":"Biden Margin in Each County","x":0.8200000000000001,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"font":{"family":"Inter, sans-serif","color":"#E6EDF3"},"title":{"font":{"size":16,"color":"#E6EDF3"},"text":"\u003cb\u003eVote Totals in the Specific Counties Where Fraud Was Alleged\u003c\u002fb\u003e"},"legend":{"font":{"color":"#E6EDF3"},"bgcolor":"rgba(22,27,34,0.9)","bordercolor":"#30363D","borderwidth":1},"margin":{"t":90,"b":40,"l":140,"r":140},"hoverlabel":{"font":{"color":"#E6EDF3"},"bgcolor":"#2D333B","bordercolor":"#30363D"},"paper_bgcolor":"#161B22","plot_bgcolor":"#0D1117","height":460,"barmode":"group"},                        {"responsive": true}                    )                };                            </script>        </div></div>
+</section>
+    <div class="divider"></div>
+
+    <section id="county-table" class="rpt-section">
+      <div class="sec-hdr">
+        <div>
+          <div class="chapter-label">Chapter 4 &middot; The Specific Fraud Claims</div>
+          <h2 class="sec-title">County Claims — Votes, Margins, and What Would Be Needed</h2>
+        </div>
+      </div>
+      <p class="sec-desc">
+        For each county where fraud was alleged, the table shows the certified vote totals,
+        the county-level margin, the state-wide margin that needs to be closed, and the number
+        of votes that would have to be fraudulently switched — expressed as a percentage of
+        that county's total vote.
+      </p>
+      
+    <div class="table-responsive">
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>County (Claim Location)</th>
+            <th style="color:#2563EB">Biden Votes</th>
+            <th style="color:#DC2626">Trump Votes</th>
+            <th>County Margin</th>
+            <th>State Margin</th>
+            <th style="color:#F59E0B">Votes to Switch (State)</th>
+            <th style="color:#F59E0B">As % of County Total</th>
+          </tr>
+        </thead>
+        <tbody>
+        <tr>
+          <td><strong>Fulton Co., (Atlanta, GA)</strong></td>
+          <td style="color:#2563EB">381,144</td>
+          <td style="color:#DC2626">136,863</td>
+          <td>Biden +244,281</td>
+          <td>Biden +11,779</td>
+          <td style="color:#F59E0B">5,891</td>
+          <td style="color:#F59E0B">1.1% of county total</td>
+        </tr>
+        <tr>
+          <td><strong>Maricopa Co., (Phoenix, AZ)</strong></td>
+          <td style="color:#2563EB">1,040,774</td>
+          <td style="color:#DC2626">995,665</td>
+          <td>Biden +45,109</td>
+          <td>Biden +10,457</td>
+          <td style="color:#F59E0B">5,230</td>
+          <td style="color:#F59E0B">0.3% of county total</td>
+        </tr>
+        <tr>
+          <td><strong>Wayne Co., (Detroit, MI)</strong></td>
+          <td style="color:#2563EB">597,903</td>
+          <td style="color:#DC2626">265,671</td>
+          <td>Biden +332,232</td>
+          <td>Biden +154,188</td>
+          <td style="color:#F59E0B">77,095</td>
+          <td style="color:#F59E0B">8.8% of county total</td>
+        </tr>
+        <tr>
+          <td><strong>Milwaukee Co., (WI)</strong></td>
+          <td style="color:#2563EB">317,251</td>
+          <td style="color:#DC2626">134,357</td>
+          <td>Biden +182,894</td>
+          <td>Biden +20,682</td>
+          <td style="color:#F59E0B">10,342</td>
+          <td style="color:#F59E0B">2.3% of county total</td>
+        </tr>
+        <tr>
+          <td><strong>Philadelphia Co., (PA)</strong></td>
+          <td style="color:#2563EB">603,790</td>
+          <td style="color:#DC2626">132,943</td>
+          <td>Biden +470,847</td>
+          <td>Biden +80,555</td>
+          <td style="color:#F59E0B">40,279</td>
+          <td style="color:#F59E0B">5.4% of county total</td>
+        </tr>
+        <tr>
+          <td><strong>Clark Co., (Las Vegas, NV)</strong></td>
+          <td style="color:#2563EB">520,139</td>
+          <td style="color:#DC2626">432,327</td>
+          <td>Biden +87,812</td>
+          <td>Biden +33,596</td>
+          <td style="color:#F59E0B">16,799</td>
+          <td style="color:#F59E0B">1.7% of county total</td>
+        </tr></tbody>
+      </table>
+    </div>
+    </section>
+
+    <div class="divider"></div>
+    <section class="rpt-section">
+      <div class="sec-hdr"><div>
+        <div class="chapter-label">Chapter 4 &middot; The Specific Fraud Claims</div>
+        <h2 class="sec-title">What Each Claim Required — And What Was Found</h2>
+      </div></div>
+      <p class="sec-desc">Each major fraud allegation, what it would have required to be true, and the investigation outcome.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;margin-top:4px">
+        
+        <div style="background:var(--bg-card2);border:1px solid var(--border);border-radius:10px;padding:20px 22px;border-top:3px solid #22C55E">
+          <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);margin-bottom:8px">Fulton Co. — (Atlanta, GA)</div>
+          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px">Claim: Suitcases of ballots; counting resumed after observers allegedly sent home</div>
+          <div style="font-size:13px;color:#8B949E;line-height:1.6">✓ Outcome: GBI reviewed security footage. 'Suitcases' were standard ballot transport containers — normal procedure. Full hand recount of all GA ballots confirmed results.</div>
+        </div>
+        <div style="background:var(--bg-card2);border:1px solid var(--border);border-radius:10px;padding:20px 22px;border-top:3px solid #22C55E">
+          <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);margin-bottom:8px">Maricopa Co. — (Phoenix, AZ)</div>
+          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px">Claim: Dominion machine manipulation; 'Sharpie-gate'; machines connected to internet</div>
+          <div style="font-size:13px;color:#8B949E;line-height:1.6">✓ Outcome: Republican-commissioned 'Cyber Ninjas' audit (2021) confirmed Biden won AZ. Machines were not internet-connected. Sharpies work fine with AZ tabulators.</div>
+        </div>
+        <div style="background:var(--bg-card2);border:1px solid var(--border);border-radius:10px;padding:20px 22px;border-top:3px solid #22C55E">
+          <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);margin-bottom:8px">Wayne Co. — (Detroit, MI)</div>
+          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px">Claim: Late-night 'ballot dumps'; vans delivering fraudulent ballots to TCF Center</div>
+          <div style="font-size:13px;color:#8B949E;line-height:1.6">✓ Outcome: Vans were USPS trucks delivering mail-in ballots that arrived before the deadline. Normal counting sequence. Michigan Republican Senate investigation found no fraud.</div>
+        </div>
+        <div style="background:var(--bg-card2);border:1px solid var(--border);border-radius:10px;padding:20px 22px;border-top:3px solid #22C55E">
+          <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);margin-bottom:8px">Milwaukee Co. — (WI)</div>
+          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px">Claim: Illegal absentee drop boxes; 'Democracy in the Park' event</div>
+          <div style="font-size:13px;color:#8B949E;line-height:1.6">✓ Outcome: WI Supreme Court later ruled some practices unlawful for future elections, but did not invalidate 2020. Statewide hand recount confirmed Biden won WI.</div>
+        </div>
+        <div style="background:var(--bg-card2);border:1px solid var(--border);border-radius:10px;padding:20px 22px;border-top:3px solid #22C55E">
+          <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);margin-bottom:8px">Philadelphia Co. — (PA)</div>
+          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px">Claim: Republican observers denied access; mass mail-in ballot fraud</div>
+          <div style="font-size:13px;color:#8B949E;line-height:1.6">✓ Outcome: Trump-appointed federal judge found observers had adequate access per COVID rules. All 12 PA fraud lawsuits dismissed. Biden won PA by 80,555 votes.</div>
+        </div>
+        <div style="background:var(--bg-card2);border:1px solid var(--border);border-radius:10px;padding:20px 22px;border-top:3px solid #22C55E">
+          <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);margin-bottom:8px">Clark Co. — (Las Vegas, NV)</div>
+          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px">Claim: Signature verification failures; non-residents and dead people voting</div>
+          <div style="font-size:13px;color:#8B949E;line-height:1.6">✓ Outcome: Nevada Secretary of State (Republican) certified results. Courts found no evidence of systemic fraud. Investigations found trivial clerical errors — far below the margin.</div>
+        </div>
+      </div>
+    </section>
+    <div class="divider"></div>
+
+    <!-- CHAPTER 5 -->
+    <section id="detection-chapter" class="chapter-section">
+      <div class="chapter-hero">
+        <h2>Chapter 5 &middot; The Detection Problem</h2>
+        <p>Even if a small number of people were willing to commit fraud, they would need to
+        execute it invisibly across thousands of precincts — each staffed by bipartisan poll
+        workers — in multiple states simultaneously. The infrastructure of detection is enormous.</p>
+      </div>
+    </section>
+
+    
+<section id="detection" class="rpt-section">
+  <div class="sec-hdr">
+    <div>
+      <div class="chapter-label">Chapter 5 · The Detection Problem</div>
+      <h2 class="sec-title">Precincts, Counties, and Poll Workers — The Infrastructure of Oversight</h2>
+    </div>
+    <span class="src-badge">Source: State election authority records · Estimated poll worker counts</span>
+  </div>
+  <p class="sec-desc">Each precinct in every contested state was staffed by poll workers from both parties, with designated observers from both campaigns. County canvassing boards are bipartisan. For fraud to succeed and survive multiple audits, it would have to be invisible to tens of thousands of people — many of them Republican — across thousands of locations.</p>
+  <div class="chart-card"><div>                            <div id="94ece6b5-420b-42dc-83d1-632f2c8585c6" class="plotly-graph-div" style="height:460px; width:100%;"></div>            <script type="text/javascript">                                    window.PLOTLYENV=window.PLOTLYENV || {};                                    if (document.getElementById("94ece6b5-420b-42dc-83d1-632f2c8585c6")) {                    Plotly.newPlot(                        "94ece6b5-420b-42dc-83d1-632f2c8585c6",                        [{"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e\u003cbr\u003ePrecincts: %{x:,}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#14B8A6"},"name":"Precincts","opacity":0.85,"orientation":"h","text":["379","748","2,659","3,684","4,765","9,163"],"textfont":{"color":"#E6EDF3","size":11},"textposition":"outside","x":[379,748,2659,3684,4765,9163],"y":["Nevada","Arizona","Georgia","Wisconsin","Michigan","Pennsylvania"],"type":"bar","xaxis":"x","yaxis":"y"},{"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e\u003cbr\u003eCounties: %{x:,}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#8B5CF6"},"name":"Counties","opacity":0.85,"orientation":"h","text":["17","15","159","72","83","67"],"textfont":{"color":"#E6EDF3","size":11},"textposition":"outside","x":[17,15,159,72,83,67],"y":["Nevada","Arizona","Georgia","Wisconsin","Michigan","Pennsylvania"],"type":"bar","xaxis":"x","yaxis":"y"},{"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e\u003cbr\u003eEst. poll workers: %{x:,}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#F59E0B"},"name":"Est. Poll Workers","opacity":0.85,"orientation":"h","text":["~10,000","~30,000","~59,000","~30,000","~35,000","~42,000"],"textfont":{"color":"#E6EDF3","size":11},"textposition":"outside","x":[10000,30000,59000,30000,35000,42000],"y":["Nevada","Arizona","Georgia","Wisconsin","Michigan","Pennsylvania"],"type":"bar","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmapgl":[{"type":"heatmapgl","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"xaxis":{"anchor":"y","domain":[0.0,0.49500000000000005],"tickfont":{"color":"#8B949E"},"gridcolor":"#21262D","linecolor":"#30363D"},"yaxis":{"anchor":"x","domain":[0.0,1.0],"tickfont":{"color":"#E6EDF3","size":12},"gridcolor":"#21262D","linecolor":"#30363D"},"xaxis2":{"anchor":"y2","domain":[0.5950000000000001,1.0],"tickfont":{"color":"#8B949E"},"gridcolor":"#21262D","linecolor":"#30363D"},"yaxis2":{"anchor":"x2","domain":[0.0,1.0],"tickfont":{"color":"#E6EDF3","size":12},"gridcolor":"#21262D","linecolor":"#30363D"},"annotations":[{"font":{"size":12,"color":"#8B949E"},"showarrow":false,"text":"Precincts & Counties","x":0.24750000000000003,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":12,"color":"#8B949E"},"showarrow":false,"text":"Estimated Poll Workers","x":0.7975000000000001,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"font":{"family":"Inter, sans-serif","color":"#E6EDF3"},"title":{"font":{"size":14,"color":"#E6EDF3"},"text":"\u003cb\u003eThe Infrastructure of Detection \u2014 Precincts, Counties, and Poll Workers\u003c\u002fb\u003e\u003cbr\u003e\u003csup\u003eEach precinct has bipartisan observers. Each county has a canvassing board. Fraud would have to be invisible to all of them.\u003c\u002fsup\u003e"},"legend":{"font":{"color":"#E6EDF3"},"bgcolor":"rgba(22,27,34,0.9)","bordercolor":"#30363D","borderwidth":1},"margin":{"t":90,"b":40,"l":130,"r":120},"hoverlabel":{"font":{"color":"#E6EDF3"},"bgcolor":"#2D333B","bordercolor":"#30363D"},"paper_bgcolor":"#161B22","plot_bgcolor":"#0D1117","height":460,"barmode":"group"},                        {"responsive": true}                    )                };                            </script>        </div></div>
+</section>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:32px">
+      
+      <div style="background:var(--bg-card2);border:1px solid var(--border);border-left:4px solid var(--amber);border-radius:0 10px 10px 0;padding:18px 20px">
+        <div style="font-weight:700;font-size:15px;color:var(--text);margin-bottom:8px">Georgia</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.7">
+          159 counties &bull; 2,659 precincts<br>
+          ~59,000 estimated poll workers<br>
+          4,999,960 total votes cast<br>
+          <span style="color:#22C55E;font-size:12px">Republican oversight: Republican Gov. Kemp + Rep. Sec. State Raffensperger</span>
+        </div>
+      </div>
+      <div style="background:var(--bg-card2);border:1px solid var(--border);border-left:4px solid var(--amber);border-radius:0 10px 10px 0;padding:18px 20px">
+        <div style="font-weight:700;font-size:15px;color:var(--text);margin-bottom:8px">Arizona</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.7">
+          15 counties &bull; 748 precincts<br>
+          ~30,000 estimated poll workers<br>
+          3,387,326 total votes cast<br>
+          <span style="color:#22C55E;font-size:12px">Republican oversight: Maricopa Co. Board of Supervisors (all 5 Republican)</span>
+        </div>
+      </div>
+      <div style="background:var(--bg-card2);border:1px solid var(--border);border-left:4px solid var(--amber);border-radius:0 10px 10px 0;padding:18px 20px">
+        <div style="font-weight:700;font-size:15px;color:var(--text);margin-bottom:8px">Wisconsin</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.7">
+          72 counties &bull; 3,684 precincts<br>
+          ~30,000 estimated poll workers<br>
+          3,288,771 total votes cast<br>
+          <span style="color:#22C55E;font-size:12px">Republican oversight: Republican-controlled State Legislature</span>
+        </div>
+      </div>
+      <div style="background:var(--bg-card2);border:1px solid var(--border);border-left:4px solid var(--amber);border-radius:0 10px 10px 0;padding:18px 20px">
+        <div style="font-weight:700;font-size:15px;color:var(--text);margin-bottom:8px">Pennsylvania</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.7">
+          67 counties &bull; 9,163 precincts<br>
+          ~42,000 estimated poll workers<br>
+          6,915,283 total votes cast<br>
+          <span style="color:#22C55E;font-size:12px">Republican oversight: Republican-controlled State Legislature</span>
+        </div>
+      </div>
+      <div style="background:var(--bg-card2);border:1px solid var(--border);border-left:4px solid var(--amber);border-radius:0 10px 10px 0;padding:18px 20px">
+        <div style="font-weight:700;font-size:15px;color:var(--text);margin-bottom:8px">Michigan</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.7">
+          83 counties &bull; 4,765 precincts<br>
+          ~35,000 estimated poll workers<br>
+          5,539,302 total votes cast<br>
+          <span style="color:#22C55E;font-size:12px">Republican oversight: Republican-controlled State Legislature</span>
+        </div>
+      </div>
+      <div style="background:var(--bg-card2);border:1px solid var(--border);border-left:4px solid var(--amber);border-radius:0 10px 10px 0;padding:18px 20px">
+        <div style="font-weight:700;font-size:15px;color:var(--text);margin-bottom:8px">Nevada</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.7">
+          17 counties &bull; 379 precincts<br>
+          ~10,000 estimated poll workers<br>
+          1,405,376 total votes cast<br>
+          <span style="color:#22C55E;font-size:12px">Republican oversight: Republican Sec. of State</span>
+        </div>
+      </div>
+    </div>
+    <div class="divider"></div>
+
+    <!-- CHAPTER 6 -->
+    <section id="audit-chapter" class="chapter-section">
+      <div class="chapter-hero">
+        <h2>Chapter 6 &middot; Every Audit Said the Same Thing</h2>
+        <p>More than a dozen independent investigations were conducted — most ordered by
+        Republican officials or the Trump administration itself. Every single one confirmed
+        Biden's victory or found no fraud at a scale that could change the outcome.</p>
+      </div>
+    </section>
+
+    <div class="callout" style="margin:32px 0 0">
+      &ldquo;The November 3rd election was the most secure in American history.&rdquo;
+      <cite>— Chris Krebs, Director of CISA (Cybersecurity and Infrastructure Security Agency),
+      November 12, 2020. Krebs was a Trump appointee, fired by Trump the same day for saying this.</cite>
+    </div>
+    <div class="callout" style="margin:16px 0 32px">
+      &ldquo;We have not seen fraud on a scale that could have effected a different outcome in the election.&rdquo;
+      <cite>— Attorney General William Barr, December 1, 2020. Barr was appointed by Trump.</cite>
+    </div>
+
+    
+<section id="audit-wall" class="rpt-section">
+  <div class="sec-hdr">
+    <div>
+      <div class="chapter-label">Chapter 6 · Audits &amp; Courts</div>
+      <h2 class="sec-title">Every Post-Election Audit, Recount, and Investigation</h2>
+    </div>
+    <span class="src-badge">Source: Official state records · CISA · DOJ · Federal court dockets</span>
+  </div>
+  <p class="sec-desc">Twelve investigations, eleven audits/recounts, and over sixty court cases — all ordered by or adjudicated by Republican officials, Trump-appointed judges, and Trump's own administration. Every finding: Biden won. No fraud at scale.</p>
+  <div class="chart-card"><div>                            <div id="4e4e6be1-677a-47f4-a1ac-49519c468ecb" class="plotly-graph-div" style="height:560px; width:100%;"></div>            <script type="text/javascript">                                    window.PLOTLYENV=window.PLOTLYENV || {};                                    if (document.getElementById("4e4e6be1-677a-47f4-a1ac-49519c468ecb")) {                    Plotly.newPlot(                        "4e4e6be1-677a-47f4-a1ac-49519c468ecb",                        [{"hoverinfo":"text","hovertext":["\u003cb\u003e60+ Court Cases\u003c\u002fb\u003e\u003cbr\u003eOrdered by: Trump campaign & allied groups\u003cbr\u003eResult: All dismissed or rejected","\u003cb\u003eDOJ \u002f FBI Investigation\u003c\u002fb\u003e\u003cbr\u003eOrdered by: AG William Barr (Trump appointee)\u003cbr\u003eResult: \"No fraud on a scale that could affect the outcome\"","\u003cb\u003eDHS \u002f CISA Assessment\u003c\u002fb\u003e\u003cbr\u003eOrdered by: Trump administration (Chris Krebs, Director)\u003cbr\u003eResult: \"Most secure election in American history\"","\u003cb\u003eNevada \u2014 Court Review\u003c\u002fb\u003e\u003cbr\u003eOrdered by: Trump campaign lawsuit\u003cbr\u003eResult: All claims dismissed","\u003cb\u003ePennsylvania \u2014 Legislative Review\u003c\u002fb\u003e\u003cbr\u003eOrdered by: Republican-led Legislature\u003cbr\u003eResult: No evidence of fraud","\u003cb\u003eWisconsin \u2014 Special Counsel\u003c\u002fb\u003e\u003cbr\u003eOrdered by: Republican Assembly Speaker\u003cbr\u003eResult: No widespread fraud","\u003cb\u003eMichigan \u2014 Senate Investigation\u003c\u002fb\u003e\u003cbr\u003eOrdered by: Republican-led State Senate\u003cbr\u003eResult: No fraud affecting outcome","\u003cb\u003eArizona \u2014 Maricopa Co. Hand Count\u003c\u002fb\u003e\u003cbr\u003eOrdered by: Maricopa Co. Board of Supervisors (R)\u003cbr\u003eResult: Biden +10,457","\u003cb\u003eArizona \u2014 'Cyber Ninjas' Audit\u003c\u002fb\u003e\u003cbr\u003eOrdered by: Republican-controlled State Senate\u003cbr\u003eResult: Biden win confirmed","\u003cb\u003eGeorgia \u2014 Signature Audit\u003c\u002fb\u003e\u003cbr\u003eOrdered by: State legislature\u003cbr\u003eResult: No systemic fraud","\u003cb\u003eGeorgia \u2014 Machine Recount\u003c\u002fb\u003e\u003cbr\u003eOrdered by: Trump campaign request\u003cbr\u003eResult: Biden +11,779","\u003cb\u003eGeorgia \u2014 Full Hand Recount\u003c\u002fb\u003e\u003cbr\u003eOrdered by: Republican Sec. of State Brad Raffensperger\u003cbr\u003eResult: Biden +12,284"],"marker":{"color":"#22C55E"},"name":"Confirmed Biden win \u002f No fraud found","opacity":0.75,"orientation":"h","text":["All dismissed or rejected","\"No fraud on a scale that could affect the outcome\"","\"Most secure election in American history\"","All claims dismissed","No evidence of fraud","No widespread fraud","No fraud affecting outcome","Biden +10,457","Biden win confirmed","No systemic fraud","Biden +11,779","Biden +12,284"],"textfont":{"color":"#fff","family":"Inter, sans-serif","size":11},"textposition":"inside","x":[1,1,1,1,1,1,1,1,1,1,1,1],"y":["60+ Court Cases","DOJ \u002f FBI Investigation","DHS \u002f CISA Assessment","Nevada \u2014 Court Review","Pennsylvania \u2014 Legislative Review","Wisconsin \u2014 Special Counsel","Michigan \u2014 Senate Investigation","Arizona \u2014 Maricopa Co. Hand Count","Arizona \u2014 'Cyber Ninjas' Audit","Georgia \u2014 Signature Audit","Georgia \u2014 Machine Recount","Georgia \u2014 Full Hand Recount"],"type":"bar"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmapgl":[{"type":"heatmapgl","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"font":{"family":"Inter, sans-serif","color":"#E6EDF3"},"margin":{"t":90,"b":30,"l":265,"r":30},"hoverlabel":{"font":{"color":"#E6EDF3"},"bgcolor":"#2D333B","bordercolor":"#30363D"},"legend":{"font":{"color":"#E6EDF3"},"bgcolor":"rgba(22,27,34,0.9)","bordercolor":"#30363D","borderwidth":1},"xaxis":{"visible":false,"range":[0,1.6]},"yaxis":{"tickfont":{"color":"#E6EDF3","size":11},"gridcolor":"#21262D","linecolor":"#30363D"},"paper_bgcolor":"#161B22","plot_bgcolor":"#0D1117","title":{"text":"\u003cb\u003eEvery Post-Election Audit, Recount &amp; Investigation \u2014 All Confirmed Biden's Win\u003c\u002fb\u003e\u003cbr\u003e\u003csup\u003eOrdered by Republican officials, Trump-appointed judges, and Trump's own DOJ\u003c\u002fsup\u003e"},"height":560,"showlegend":false},                        {"responsive": true}                    )                };                            </script>        </div></div>
+</section>
+    <div class="divider"></div>
+
+    <!-- CHAPTER 7 -->
+    <section id="conclusions" class="chapter-section">
+      <div class="chapter-hero">
+        <h2>Chapter 7 &middot; Conclusions</h2>
+        <p>The arithmetic tells a clear story. The evidence tells the same story.</p>
+      </div>
+    </section>
+
+    <section class="rpt-section">
+      <div class="meth-box">
+        <h3>What the numbers show</h3>
+        <ul>
+          <li>The cheapest path to flipping the Electoral College requires switching nearly
+          <strong>38,000 votes</strong> across 4 independent state election systems simultaneously
+          (Scenario A) — or fabricating over <strong>76,000 ballots</strong> (Scenario B).</li>
+          <li>Georgia, the single closest state, required just 11,779 votes switched — but every one
+          of those would have had to survive a <strong>complete hand recount of all 5 million paper ballots</strong>,
+          conducted by ~2,400 election workers. The hand recount confirmed the result.</li>
+          <li>The fraud would have to be executed invisibly across <strong>thousands of bipartisan precincts</strong>,
+          involving tens of thousands of Republican poll workers who noticed nothing.</li>
+          <li>Republican governors, secretaries of state, and election boards certified the results
+          in every contested state. Trump-appointed officials at CISA and the DOJ found no evidence of fraud.</li>
+        </ul>
+
+        <h3>The court record</h3>
+        <p>More than 60 lawsuits were filed by the Trump campaign and allied groups. Every case was
+        dismissed or rejected — including by judges appointed by Trump himself. Not a single court
+        found credible evidence of fraud sufficient to change any state's outcome.</p>
+
+        <h3>The Arizona Republican audit</h3>
+        <p>The Maricopa County "Cyber Ninjas" audit — commissioned and funded by Republicans,
+        conducted by a firm with no prior election audit experience — examined 2.1 million ballots.
+        Its September 2021 report confirmed Biden won Arizona, and found Biden's margin was actually
+        slightly <em>larger</em> than the certified result.</p>
+
+        <h3>Limitations of this analysis</h3>
+        <ul>
+          <li>Vote totals are from certified FEC results. Minor rounding may exist in county-level data.</li>
+          <li>Poll worker counts are estimates; official numbers vary by source and year.</li>
+          <li>The "cheapest fraud path" analysis assumes fraud would be optimally distributed across
+          states — a real conspiracy would face logistical constraints far more severe.</li>
+          <li>This analysis models only the arithmetic floor of what fraud would require. The practical
+          barriers — coordinating across competing organizations, leaving no evidence, surviving multiple
+          independent audits — are not quantified here.</li>
+        </ul>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="rpt-footer">
+    <span>2020 U.S. Election Analysis &mdash; Generated March 23, 2026</span>
+    <span>Data: FEC Certified Results &middot; CISA &middot; DOJ &middot; State Election Authorities</span>
+  </footer>
+
+</div>
+
+<script>
+// ── Scrollspy ──
+const sections = document.querySelectorAll('section[id]');
+const navLinks  = document.querySelectorAll('#sidebar .nav-link');
+const observer  = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const id = e.target.getAttribute('id');
+      navLinks.forEach(l =>
+        l.classList.toggle('active', l.getAttribute('href') === '#' + id)
+      );
+    }
+  });
+}, { rootMargin: '-15% 0px -65% 0px' });
+sections.forEach(s => observer.observe(s));
+
+// ── Mobile nav ──
+const toggle  = document.getElementById('nav-toggle');
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('sidebar-overlay');
+function openNav()  { sidebar.classList.add('open');    overlay.classList.add('open');    toggle.innerHTML = '&#x2715;'; }
+function closeNav() { sidebar.classList.remove('open'); overlay.classList.remove('open'); toggle.innerHTML = '&#9776;'; }
+toggle.addEventListener('click', () => sidebar.classList.contains('open') ? closeNav() : openNav());
+overlay.addEventListener('click', closeNav);
+navLinks.forEach(l => l.addEventListener('click', () => { if (window.innerWidth <= 768) closeNav(); }));
+</script>
+</body>
+</html>
